@@ -10,19 +10,31 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - name: Giai nen
         run: for f in *.zip; do unzip -q -o "$f"; done
-      - uses: actions/setup-java@v4
+
+      - name: Sua loi nho trong code
+        run: |
+          sed -i 's/catch (_: Exception)/catch (e: Exception)/' WallpaperRotator/app/src/main/java/com/example/wallpaperrotator/MainActivity.kt
+
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 17
-      - uses: android-actions/setup-android@v3
+
+      - name: Chap nhan giay phep Android SDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
+
       - name: Build
         working-directory: WallpaperRotator
         run: gradle assembleDebug --no-daemon
+
       - name: Dua APK len Releases
         env:
           GH_TOKEN: ${{ github.token }}
